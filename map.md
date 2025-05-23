@@ -2,3 +2,8 @@
 
 
  ```
+
+"http://localhost:3000/users/confirmation?confirmation_token=bxhxp_mjxEEbApaeYGHV
+
+
+ ```
