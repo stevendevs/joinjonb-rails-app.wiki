@@ -1458,6 +1458,13 @@ bundle add ransack
 
 ```
 
+# 45. gem ransack level 3 - search in navbar
+
+
+```
+
+
+
 
 # 47. gem public_activity - track all actions in the app
 
