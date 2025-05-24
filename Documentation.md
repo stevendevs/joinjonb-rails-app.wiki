@@ -1564,7 +1564,7 @@ user = User.find(1)
 ```  
 
 `joinjob\app\models\user.rb`
-
+Add defaul roll studient
 
 ```
 class User < ApplicationRecord
