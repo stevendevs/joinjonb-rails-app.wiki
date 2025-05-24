@@ -1644,351 +1644,62 @@ class UsersController < ApplicationController
 end
 ```
 
-# 53. gem pundit - installation and example usecase
+
+# 52. gem rolify - using role based access
+
+`app\views\shared\_navigation.html.erb`
 
 
 ```
-bundle add pundit
-```
-`app\controllers\application_controller.rb`
-```
-class ApplicationController < ActionController::Base
-  # Autenticación del usuario antes de cualquier acción
-  before_action :authenticate_user!
-
-  # Incluir funcionalidades de Pundit para autorización
-  include Pundit::Authorization
-
-  # Incluir funcionalidad de PublicActivity para registrar acciones del usuario actual
-  include PublicActivity::StoreController
-
-  # Protección contra ataques CSRF
-  protect_from_forgery
-
-  # Permitir solo navegadores modernos (si tienes configurado este método)
-  allow_browser versions: :modern
-
-  # Manejo de errores de autorización con Pundit
-  rescue_from Pundit::NotAuthorizedError, with: :user_not_authorized
-
-  private
-
-  def user_not_authorized
-    flash[:alert] = "You are not authorized to perform this action."
-    redirect_to(request.referrer || root_path)
-  end
-end
-
-
-```
-```
-
-rails g pundit:install
-```
-```
-rails g pundit:policy post 
-```
-
- ` create  app/policies/course_policy.rb`
-agregar pundit a courses 
-```
- rails g pundit:policy course
-```
-
-
-`app\policies\course_policy.rb`
-
-```
-class CoursePolicy < ApplicationPolicy
-  # NOTE: Up to Pundit v2.3.1, the inheritance was declared as
-  # `Scope < Scope` rather than `Scope < ApplicationPolicy::Scope`.
-  # In most cases the behavior will be identical, but if updating existing
-  # code, beware of possible changes to the ancestors:
-  # https://gist.github.com/Burgestrand/4b4bc22f31c8a95c425fc0e30d7ef1f5
-
-  class Scope < ApplicationPolicy::Scope
-    # NOTE: Be explicit about which records you allow access to!
-    # def resolve
-    #   scope.all
-    # end
-  end
-
-
-
-  def edit?
-    @user.has_role?:admin
-  end
-end
-
-
-
+<% if current_user && current_user.has_role?(:admin) %>
+      <div class="w-full sm:w-auto sm:flex sm:items-center">
+        <%= search_form_for @ransack_courses, as: :courses_search, url: courses_path, class: "flex" do |f| %>
+          <div class="flex w-full sm:w-auto">
+            <%= f.search_field :title_cont, 
+                placeholder: 'Find a course', 
+                autocomplete: :off,
+                class: "flex-1 sm:w-64 px-3 py-2 text-sm border border-white/30 rounded-l-lg bg-white/10 text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50 focus:border-transparent" %>
+            <%= f.submit 'Search', 
+                class: "px-4 py-2 text-sm font-medium text-yellow-600 bg-white rounded-r-lg hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-white/50 transition-colors cursor-pointer" %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
 
 ```
 
 `app\controllers\courses_controller.rb`
-```
-
-  # GET /courses/1/edit
-  def edit
-    authorize @course
-  end
-```
-`app\policies\course_policy.rb`
 
 ```
-class CoursePolicy < ApplicationPolicy
-  # NOTE: Up to Pundit v2.3.1, the inheritance was declared as
-  # `Scope < Scope` rather than `Scope < ApplicationPolicy::Scope`.
-  # In most cases the behavior will be identical, but if updating existing
-  # code, beware of possible changes to the ancestors:
-  # https://gist.github.com/Burgestrand/4b4bc22f31c8a95c425fc0e30d7ef1f5
-
-  class Scope < ApplicationPolicy::Scope
-    # NOTE: Be explicit about which records you allow access to!
-    # def resolve
-    #   scope.all
-    # end
-  end
-
-
-
-  def edit?
-    @user.has_role?:admin
-  end
-end
-
-```
-
-
-
-
-
-# 54. gem pundit - authorization for courses
-
-
-`app\policies\course_policy.rb`
-```
-class CoursePolicy < ApplicationPolicy
-  # NOTE: Up to Pundit v2.3.1, the inheritance was declared as
-  # `Scope < Scope` rather than `Scope < ApplicationPolicy::Scope`.
-  # In most cases the behavior will be identical, but if updating existing
-  # code, beware of possible changes to the ancestors:
-  # https://gist.github.com/Burgestrand/4b4bc22f31c8a95c425fc0e30d7ef1f5
-
-  class Scope < ApplicationPolicy::Scope
-    # NOTE: Be explicit about which records you allow access to!
-    # def resolve
-    #   scope.all
-    # end
-  end
-
-
-  def edit?
-    @user.has_role?:admin
-    @user.has_role?:admin || @record.user = @user
-  end
-
-  def update?
-    @user.has_role?:admin || @record.user = @user
-  end
-
-  def new?
-    @user.has_role?:teacher
-  end
-
-  def create?
-    @user.has_role?:teacher
-  end
-
-  def destroy?
-    @user.has_role?:admin || @record.user = @user
-  end
-end
-
-end
-
-```
-`app\controllers\courses_controller.rb`
-
-```
-
-class CoursesController < ApplicationController
-  before_action :set_course, only: %i[ show edit update destroy ]
-
   # GET /courses or /courses.json
   def index
-    if params[:title]
-      @courses = Course.where('title ILIKE ?', "%#{params[:title]}%") #case-insensitive
-    else
-      @courses = Course.all
+
+    if current_user.has_role?(:admin)
+    @ransack_courses = Course.ransack(params[:courses_search], search_key: :courses_search)
+    @courses = @ransack_courses.result.includes(:user)
+    else 
+      redirect_to root_path, alert: "You are not authorized to view this page."
     end
   end
 
-  # GET /courses/1 or /courses/1.json
-  def show
-  end
 
-  # GET /courses/new
-  def new
-    @course = Course.new
-  end
+```
+`app\models\role.rb`
 
-  # GET /courses/1/edit
-  def edit
-    authorize @course
-  end
-  # POST /courses or /courses.json
-  def create
-    @course = Course.new(course_params)
-    @course.user = current_user
-    authorize @course
-    respond_to do |format|
-      if @course.save
-        format.html { redirect_to @course, notice: "Course was successfully created." }
-        format.json { render :show, status: :created, location: @course }
-      else
-        format.html { render :new, status: :unprocessable_entity }
-        format.json { render json: @course.errors, status: :unprocessable_entity }
-      end
-    end
-  end
+```
 
-  # PATCH/PUT /courses/1 or /courses/1.json
-  def update
-    authorize @course
-    respond_to do |format|
-      if @course.update(course_params)
-        format.html { redirect_to @course, notice: "Course was successfully updated." }
-        format.json { render :show, status: :ok, location: @course }
-      else
-        format.html { render :edit, status: :unprocessable_entity }
-        format.json { render json: @course.errors, status: :unprocessable_entity }
-      end
-    end
-  end
-
-  # DELETE /courses/1 or /courses/1.json
-  def destroy
-    authorize @course
-    @course.destroy!
-
-    respond_to do |format|
-      format.html { redirect_to courses_path, status: :see_other, notice: "Course was successfully destroyed." }
-      format.json { head :no_content }
-    end
-  end
-
-  private
-    # Use callbacks to share common setup or constraints between actions.
-    def set_course
-      @course = Course.friendly.find(params[:id])
-    end
-
-    # Only allow a list of trusted parameters through.
-    def course_params
-      params.expect(course: [ :title, :description, :short_description, :price, :languaje, :level  ])
-    end
-end
+  validates :name, presence: true
+  validates_uniqueness_of :name
 
 
 ```
 
-# 55. gem pundit - only admin can edit other users
-
-sin casillas seleccionadas no puede actializar perfil de usuario
-
-
-
-`app\models\user.rb`
-
-```
-class User < ApplicationRecord
-  # Incluir los módulos de Devise
-  devise :database_authenticatable, :registerable,
-         :recoverable, :rememberable, :validatable,
-         :trackable, :confirmable
-
-  # Rolify para gestión de roles
-  rolify
-
-  # Asociación con cursos (ajusta si es necesario)
-  has_many :courses
-
-  # Mostrar el email al representar el usuario como string
-  def to_s
-    email
-  end
-
-  # Asignar roles automáticamente después de crear el usuario
-  after_create :assign_default_role
-
-  validate :must_have_a_role, on: :update 
-
-  private
-
-  def assign_default_role
-    if User.count == 1
-      # Primer usuario => admin, teacher y student
-      self.add_role(:admin)
-      self.add_role(:teacher)
-      self.add_role(:student)
-    else
-      # Usuarios posteriores => teacher y student por defecto
-      self.add_role(:teacher) unless self.has_role?(:teacher)
-      self.add_role(:student) unless self.has_role?(:student)
-    end
-  end
-
-  def must_have_a_role
-    unless roles.any?
-      errors.add(:roles, "Must have at least one role")
-    end
-  end
-
-end
-```
-
-generar nueva policy pero para user
-
-```
-rails g pundit:policy user
-```
-
-
-
-`app\policies\user_policy.rb`
 
 
 
 
 
-```
 
-class UserPolicy < ApplicationPolicy
-  # NOTE: Up to Pundit v2.3.1, the inheritance was declared as
-  # `Scope < Scope` rather than `Scope < ApplicationPolicy::Scope`.
-  # In most cases the behavior will be identical, but if updating existing
-  # code, beware of possible changes to the ancestors:
-  # https://gist.github.com/Burgestrand/4b4bc22f31c8a95c425fc0e30d7ef1f5
-
-  class Scope < ApplicationPolicy::Scope
-    # NOTE: Be explicit about which records you allow access to!
-    def resolve
-      scope.all
-    end
-  end
-
-  def edit?
-    user.has_role?(:admin)
-  end
-
-  def update?
-    user.has_role?(:admin)
-  end
-end
-
-
-```
 
 
 
