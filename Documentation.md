@@ -1462,7 +1462,7 @@ bundle add ransack
 
 
 ```
-
+```
 
 
 
