@@ -1899,9 +1899,37 @@ Only addmin can edit roll
 
 ```
 
+# 55. gem pundit - only admin can edit other users
+
+
+```
+```
 
 
 
+
+
+
+
+# 56. gem pundit - user can see links only to allowed actions
+
+`app\views\courses\_course.html.erb`
+
+```
+
+
+  <div class="w-full sm:w-auto flex flex-col sm:flex-row space-x-2 space-y-2">
+    <%= link_to "Show", course_path(course), class: "w-full sm:w-auto text-center rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 inline-block font-medium" %>
+  <% if policy(course).edit? %>
+  <div class="card-footer">
+    <%= link_to 'Edit', edit_course_path(course), class: 'btn btn-sm btn-warning' %>
+    <% if policy(course).destroy? %>
+      <%= link_to 'Destroy', course, method: :delete, data: { confirm: 'Are you sure?' }, class: 'btn btn-sm btn-danger' %>
+    <% end %>
+  </div>
+<% end %>
+
+```
 
 
 
