@@ -1901,21 +1901,162 @@ Only addmin can edit roll
 
 # 55. gem pundit - only admin can edit other users
 
+crear pundit policy 
+```
+rails g pundit:policy user 
+```
+
+
+`app/controllers/users_controller.rb`
+
 
 ```
+class UsersController < ApplicationController
+
+  before_action :set_user, only: [:edit, :update]
+  def index
+    @q = User.ransack(params[:q])
+    @users = @q.result(distinct: true)
+  end
+
+
+
+  
+  def edit
+    authorize @user
+    @user = User.find(params[:id])
+  end
+  
+  
+  def update
+    authorize @user
+    if @user.update(user_params)
+      redirect_to users_path, notice: 'User roles were successfully updated.'
+    else
+      render :edit
+    end
+  end
+  
+  private
+
+  def set_user
+    @user = User.find(params[:id])
+  end
+
+  def user_params
+    params.require(:user).permit({role_ids: []})
+  end
+
+end
+
+
+
+`app/models/user.rb`
+
+
 ```
-
-
-
-
-
-
 
 # 56. gem pundit - user can see links only to allowed actions
 
 `app\views\courses\_course.html.erb`
 
+
 ```
+  validate :must_have_a_role, on: :update
+
+  private
+  def must_have_a_role
+    unless roles.any?
+      errors.add(:roles, "must have at least one role")
+    end
+  end
+
+```
+
+
+
+`app/policies/user_policy.rb`
+```
+
+class UserPolicy < ApplicationPolicy
+  class Scope < Scope
+    def resolve
+      scope.all
+    end
+  end
+  
+  def edit?
+    @user.has_role?:admin
+  end
+
+  def update?
+    @user.has_role?:admin
+  end
+end
+
+
+
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+```
+
+# Only addmin can edit roll
+
+  validate :must_have_a_role, on: :update
+
+  private
+  def must_have_a_role
+    unless roles.any?
+      errors.add(:roles, "must have at least one role")
+    end
+  end
+
+
+```
+
+
+
+```
+
+
 
 
   <div class="w-full sm:w-auto flex flex-col sm:flex-row space-x-2 space-y-2">
