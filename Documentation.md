@@ -1881,11 +1881,11 @@ end
 
 
 `app\models\user.rb`
-
+Only addmin can edit roll
 
 ```
 
-# Only addmin can edit roll
+
 
   validate :must_have_a_role, on: :update
 
