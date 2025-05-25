@@ -1956,23 +1956,6 @@ end
 
 ```
 
-# 56. gem pundit - user can see links only to allowed actions
-
-`app\views\courses\_course.html.erb`
-
-
-```
-  validate :must_have_a_role, on: :update
-
-  private
-  def must_have_a_role
-    unless roles.any?
-      errors.add(:roles, "must have at least one role")
-    end
-  end
-
-```
-
 
 
 `app/policies/user_policy.rb`
@@ -2008,26 +1991,22 @@ end
 
 
 
+# 56. gem pundit - user can see links only to allowed actions
+
+`app\views\courses\_course.html.erb`
 
 
+```
+  validate :must_have_a_role, on: :update
 
+  private
+  def must_have_a_role
+    unless roles.any?
+      errors.add(:roles, "must have at least one role")
+    end
+  end
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+```
 
 
 
