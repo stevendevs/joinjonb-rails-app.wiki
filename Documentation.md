@@ -1753,5 +1753,168 @@ class ApplicationController < ActionController::Base
 end
 ```
 
+# 54. gem pundit - authorization for courses
+
+Permitir para las demás acciones
+```
+class CoursePolicy < ApplicationPolicy
+  class Scope < Scope
+    def resolve
+      scope.all
+    end
+  end
+  
+  def edit?
+    @user.has_role?:admin || @record.user = @user
+  end
+
+  def update?
+    @user.has_role?:admin || @record.user = @user
+  end
+
+  def new?
+    @user.has_role?:teacher
+  end
+
+  def create?
+    @user.has_role?:teacher
+  end
+
+  def destroy?
+    @user.has_role?:admin || @record.user = @user
+  end
+end
+
+```
+```
+
+
+
+class CoursesController < ApplicationController
+  before_action :set_course, only: %i[show edit update destroy]
+
+  # GET /courses or /courses.json
+  def index
+
+    if current_user.has_role?(:admin)
+    @ransack_courses = Course.ransack(params[:courses_search], search_key: :courses_search)
+    @courses = @ransack_courses.result.includes(:user)
+    else 
+      redirect_to root_path, alert: "You are not authorized to view this page."
+    end
+  end
+
+  # GET /courses/1 or /courses/1.json
+  def show
+  end
+
+  # GET /courses/new
+  def new
+    @course = Course.new
+    authorize @course
+  end
+
+  # GET /courses/1/edit
+  def edit
+    authorize @course
+  end
+
+  # POST /courses or /courses.json
+  def create
+    @course = Course.new(course_params)
+    authorize @course
+    @course.user = current_user
+
+    respond_to do |format|
+      if @course.save
+        format.html { redirect_to @course, notice: "Course was successfully created." }
+        format.json { render :show, status: :created, location: @course }
+      else
+        format.html { render :new, status: :unprocessable_entity }
+        format.json { render json: @course.errors, status: :unprocessable_entity }
+      end
+    end
+  end
+
+  # PATCH/PUT /courses/1 or /courses/1.json
+  def update
+    authorize @course
+    respond_to do |format|
+      if @course.update(course_params)
+        format.html { redirect_to @course, notice: "Course was successfully updated." }
+        format.json { render :show, status: :ok, location: @course }
+      else
+        format.html { render :edit, status: :unprocessable_entity }
+        format.json { render json: @course.errors, status: :unprocessable_entity }
+      end
+    end
+  end
+
+  # DELETE /courses/1 or /courses/1.json
+  def destroy
+    authorize @course
+    @course.destroy!
+    respond_to do |format|
+      format.html { redirect_to courses_path, status: :see_other, notice: "Course was successfully destroyed." }
+      format.json { head :no_content }
+    end
+  end
+
+  private
+
+    def set_course
+      @course = Course.friendly.find(params[:id])
+    end
+
+    def course_params
+      params.require(:course).permit(
+        :title, :description, :location, :short_description,
+        :price, :language, :level, images: []
+      )
+    end
+end
+
+```
+# 55. gem pundit - only admin can edit other users
+
+
+
+
+`app\models\user.rb`
+
+
+```
+
+# Only addmin can edit roll
+
+  validate :must_have_a_role, on: :update
+
+  private
+  def must_have_a_role
+    unless roles.any?
+      errors.add(:roles, "must have at least one role")
+    end
+  end
+
+
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
