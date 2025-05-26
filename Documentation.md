@@ -2462,48 +2462,101 @@ end
 
 ```
 
+`joinjob-rails-app\app\views\courses\_course.html.erb`
+
+
+```
+
+<div>
+<strong class="block font-medium mb-1">Lessons:</strong>
+<%= course.lessons.count %>
+</div>
 
 
 
+```
+
+
+`joinjob-rails-app\app\controllers\courses_controller.rb`
 
 
 
+```
+# GET /courses/1 or /courses/1.json
+  def show
+    @lessons = @course.lessons
+  end
+
+
+```
+
+
+`joinjob-rails-app\app\views\lessons\_card.html.erb`
 
 
 
+```
+
+
+<div id="<%= dom_id lesson %>" class="w-full sm:w-auto my-5 space-y-5">
+  <div>
+
+    <%= link_to lesson.title, lesson, class: "underline hover:text-gray-600 inline-block font-medium cursor-pointer" %>
+  
+  
+    <%= lesson.title %>
+  </div>
+  <div>
+    <strong class="block font-medium mb-1">Content:</strong>
+    <%= lesson.content %>
+  </div>
+  <div>
+    <strong class="block font-medium mb-1">Course:</strong>
+    <%= lesson.course %>
+  </div>
+
+
+  <div class="w-full sm:w-auto flex flex-col sm:flex-row space-x-2 space-y-2">
+
+  <%= link_to "Edit", edit_lesson_path(lesson), class: "w-full sm:w-auto text-center rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 inline-block font-medium" %>
+  <%= button_to "Destroy", lesson, method: :delete, class: "w-full sm:w-auto rounded-md px-3.5 py-2.5 text-white bg-red-600 hover:bg-red-500 font-medium cursor-pointer", data: { turbo_confirm: "Are you sure?" } %>
+</div>
+</div>
+
+```
 
 
 
+`joinjob-rails-app\app\views\courses\show.html.erb`
 
 
 
+```
 
 
 
+   <h1 class="font-bold text-4xl">lessons</h1>
+<% @lessons.each do |lesson| %>
+  <%= render partial: "lessons/card", locals: { lesson: lesson } %>
+<% end %>
+
+```
 
 
+`60. public_activity for Lessons, create lessons inside courses`
+`joinjob-rails-app\app\views\lessons\_form.html.erb`
 
 
+```
+  <!-- Campo oculto para asociar la lección con un curso -->
+  <%= form.hidden_field :course_id, value: lesson.course_id || params[:course_id] %>
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+```
+`app/views/courses/show.html.haml`
+```
+    <%= link_to "New lesson", new_lesson_path(course_id: @course.id), class: "rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white block font-medium" %>
+```
 
 
 
