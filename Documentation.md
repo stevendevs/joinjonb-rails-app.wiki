@@ -2289,7 +2289,7 @@ rails c
 Scaffold 
 
 ```
-rails g scaffold lessions title content:text course:references
+rails g scaffold lessons title content:text course:references
 
 ```
 
@@ -2298,11 +2298,16 @@ rails g scaffold lessions title content:text course:references
 rails db:migrate
 
 ```
-
+`app\controllers\lessons_controller.rb`
 ```
-
-   def set_lession
-      @lession = Lession..frinedly.find(params.expect(:id))
+ private
+    # Use callbacks to share common setup or constraints between actions.
+    def set_lesson
+      @lesson = Lesson.friendly.find(params[:id])
+    end
+    
+    def lesson_params
+      params.require(:lesson).permit(:title, :content, :course_id)
     end
 
 ```
@@ -2330,14 +2335,132 @@ crear slug para lessions
 
 
 ```
-rails g migration addSlugToLessions slug:uniq
+rails g migration addSlugToLessons slug:uniq
 ```
 ```
 rails db:migrate
 ```
 
+Modelos 
+```
 
 
+class Lesson < ApplicationRecord
+  belongs_to :course
+
+  validates :title, :content, :course, presence: true
+
+  extend FriendlyId
+  friendly_id :title, use: :slugged
+
+end
+
+
+```
+
+
+```
+
+
+
+class Course < ApplicationRecord
+  geocoded_by :location
+  reverse_geocoded_by :latitude, :longitude
+
+    belongs_to :user
+    has_many :lessons, dependent: :destroy
+    
+    has_many_attached :images
+    has_rich_text :description
+
+    validates :title, presence: true
+
+    validates :description, :short_description, presence: true, length: { minimum: 5 }
+    validates :language, :level, presence: true
+    validates :price, presence: true, numericality: { greater_than_or_equal_to: 0 }
+     def to_s
+       title
+     end
+
+
+     def self.ransackable_attributes(auth_object = nil)
+      %w[
+        id
+        title
+        short_description
+        description
+        language
+        level
+        price
+        user_id
+        created_at
+        updated_at
+      ]
+    end
+   
+    def self.ransackable_associations(auth_object = nil)
+      %w[user]
+    end
+
+
+    LANGUAGES = [:"English", :"Russian", :"Polish", :"Spanish"]
+    def self.languages
+      LANGUAGES.map { |language| [language, language] }
+    end
+  
+    LEVELS = [:"Beginner", :"Intermediate", :"Advanced"]
+    def self.levels
+      LEVELS.map { |level| [level, level] }
+    end
+  
+
+# PublicActivity
+include PublicActivity::Model
+tracked owner: Proc.new{ |controller, model| controller.current_user }
+
+     extend FriendlyId
+     friendly_id :title, use: :slugged
+
+validates_presence_of :location
+after_validation :geocode_x_and_y
+
+
+     private  
+
+     def geocode_x_and_y
+      return if location.blank?
+    
+      results = Geocoder.search(location)
+      if results.present? && results.first&.coordinates.present?
+        coords = results.first.coordinates
+        self.latitude = coords[0]
+        self.longitude = coords[1]
+      end
+    end
+    
+
+end
+
+
+
+
+```
+
+
+
+`app\app\views\lessons\_form.html.erb`
+
+```
+
+  <div class="my-5">
+    <%= form.label :course_id %>
+<%= form.collection_select :course_id, Course.all, :id, :title, { prompt: "Selecciona un curso" }, class: "..." %>
+
+  </div>
+
+
+
+```
 
 
 
