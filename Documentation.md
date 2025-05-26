@@ -2242,6 +2242,148 @@ rails c
 
 ```
 
+# 58. check if user is online
+
+`app/controllers/application_controller.rb`
+
+```
+  after_action :user_activity
+
+
+```
+
+`app/controllers/application_controller.rb`
+
+```
+  
+  def user_activity
+    current_user.try :touch
+  end
+
+```
+
+`app/models/user.rb`
+
+
+```
+
+ def online?
+    updated_at > 2.minutes.ago
+  end
+
+
+```
+`app/views/users/_user.html.haml`
+
+
+```
+ <%= user.online? %>
+```
+
+
+
+#59. add a Lessons table, friendly_id, styling
+
+
+
+Scaffold 
+
+```
+rails g scaffold lessions title content:text course:references
+
+```
+
+
+```
+rails db:migrate
+
+```
+
+```
+
+   def set_lession
+      @lession = Lession..frinedly.find(params.expect(:id))
+    end
+
+```
+
+`joinjob-rails-app\app\models\course.rb`
+
+```
+   has_many :lessons, dependent: :destroy
+    
+```
+    hacer validaciones en lessions 
+```
+
+class Lession < ApplicationRecord
+  belongs_to :course
+  validates :title, :content, :course, presence: true
+
+  extend FriendlyId
+  friendly_id :title, use: :slugged
+end
+
+    
+```
+crear slug para lessions
+
+
+```
+rails g migration addSlugToLessions slug:uniq
+```
+```
+rails db:migrate
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
