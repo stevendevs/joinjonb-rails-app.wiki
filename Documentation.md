@@ -2573,12 +2573,19 @@ end
 
 
 61. action_text for Lessons, add breadcrumbs for lesson show
+`app\models\lesson.rb`
+```
 
+has_rich_text :content 
 
+```
+`app\views\lessons\_form.html.erb`
 
+```
+<div class="my-5">
+    <%= form.label :content %>
+    <%= form.rich_text_area :content, rows: 4, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": lesson.errors[:content].none?, "border-red-400 focus:outline-red-600": lesson.errors[:content].any?}] %>
+  </div>
 
-
-
-
-
+```
 
