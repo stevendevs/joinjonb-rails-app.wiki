@@ -2149,6 +2149,99 @@ end
 ```
 
 
+# 57. gem friendly_id for users, user show
+
+`app/controllers/users_controller.rb`
+
+creo el metodo en el controlador 
+
+```
+
+def show 
+
+end
+
+  
+
+
+```
+
+```
+
+  before_action :set_user, only: [:show, :edit, :update]
+
+```
+Agregamos frendly id en los parametros 
+```
+  def set_user
+    @user = User.friendly.find(params[:id])
+  end
+```
+
+creamos un archivo show.html.erb
+`joinjob-rails-app\app\views\users\show.html.erb`
+```
+<%= render 'users/user', user: @user %>
+```
+`app/views/users/_user.html.haml`
+
+
+
+```
+<%= render 'users/user', user: @user %>
+```
+
+## error 
+
+NoMethodError in UsersController#show
+undefined method 'friendly' for class User
+Did you mean?
+friendly_id?
+
+
+
+
+`app/models/user.rb`
+
+```
+ extend FriendlyId
+  friendly_id :email, use: :slugged
+
+```
+
+migrar sluugs for users
+```
+rails g migration addSlugToUsers slug:uniq
+
+```
+
+
+
+```
+
+
+class AddSlugColumnToUsers < ActiveRecord::Migration[6.0]
+  def change
+    unless column_exists?(:users, :slug)
+      add_column :users, :slug, :string
+    end
+
+    unless index_exists?(:users, :slug)
+      add_index :users, :slug, unique: true
+    end
+  end
+end
+
+
+
+
+```
+```
+rails c 
+ User.find_each(&:save)
+
+```
+
 
 
 
