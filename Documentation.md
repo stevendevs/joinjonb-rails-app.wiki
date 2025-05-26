@@ -2543,7 +2543,7 @@ end
 ```
 
 
-`60. public_activity for Lessons, create lessons inside courses`
+# 60. public_activity for Lessons, create lessons inside courses
 `joinjob-rails-app\app\views\lessons\_form.html.erb`
 
 
@@ -2558,13 +2558,21 @@ end
     <%= link_to "New lesson", new_lesson_path(course_id: @course.id), class: "rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white block font-medium" %>
 ```
 
+`joinjob-rails-app\app\models\lesson.rb`
+
+```
+  include PublicActivity::Model
+  tracked owner: Proc.new{ |controller, model| controller.current_user }
+
+  def to_s
+    title
+  end
 
 
+```
 
 
-
-
-
+61. action_text for Lessons, add breadcrumbs for lesson show
 
 
 
