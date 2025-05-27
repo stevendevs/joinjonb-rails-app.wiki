@@ -2588,4 +2588,115 @@ has_rich_text :content
   </div>
 
 ```
+```
+
+<div class="breadcrumbs py-6 bg-base-300 pt-16">  
+  <ul class="flex space-x-2 px-6 text-sm">
+    <% if user_signed_in? %>
+      <li><a><%= current_user.email %></a></li>
+    <% end %>
+
+    <li><%= link_to 'Courses', courses_path %></li>
+
+    <% if defined?(@lesson) && @lesson.present? && @lesson.course.present? %>
+      <li><%= link_to @lesson.course.title, course_path(@lesson.course) %></li>
+      <li><%= link_to @lesson.title, lesson_path(@lesson) %></li>
+    <% end %>
+  </ul>
+</div>
+```
+
+
+# 62. gem pundit - authorization for Lessons
+
+`kevin\joinjob-rails-app\app\policies\lesson_policy.rb`
+```
+class LessonPolicy < ApplicationPolicy
+class Scope < Scope
+    def resolve
+      scope.all
+    end
+  end
+  
+  def show?
+    @user.has_role?(:admin) || @record.course.user_id == @user.id
+  end
+  
+  def edit?
+    @record.course.user_id == @user.id
+  end
+
+  def update?
+    @record.course.user_id == @user.id
+  end
+
+  def new?
+    #@user.has_role?(:teacher)
+  end
+
+  def create?
+    #@user.has_role?(:teacher)
+  end
+
+  def destroy?
+    @record.course.user_id == @user.id
+  end
+end
+```
+`app/controllers/lessons_controller.rb`
+
+
+
+```
+
+  # GET /lessons/1 or /lessons/1.json
+  def show
+    authorize @lesson
+  end
+
+
+
+  # GET /lessons/new
+  def new
+    @lesson = Lesson.new
+  end
+
+
+  # PATCH/PUT /lessons/1 or /lessons/1.json
+  def update
+    authorize @lesson
+
+
+
+
+
+  # DELETE /lessons/1 or /lessons/1.json
+  def destroy
+    authorize @lesson
+    @lesson.destroy!
+```
+restringir la vista de los botones 
+
+
+
+
+
+
+# 63. nested resources. lessons in courses
+
+```
+
+```
+
+
+
+
+
+
+
+
+
+
+
+
 
