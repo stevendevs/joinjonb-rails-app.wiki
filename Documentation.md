@@ -2686,6 +2686,114 @@ restringir la vista de los botones
 
 ```
 
+
+
+
+
+<nav class="fixed top-30 w-full bg-[#FFD700] flex justify-between items-center h-16 px-10 shadow-md z-50">
+
+  <!-- Navigation Links (left-aligned) -->
+  <div class="flex items-center space-x-6">
+    <% items = [
+      ["JOINJOB", root_path],
+      ["COURSES", courses_path],
+      ["OPTIONS", edit_user_registration_path],
+      ["USERS", users_path],
+      ["MAP", explore_path],
+      ["ACTIVITY", pages_activity_path],
+      ["LESSONS", lessons_path]
+    ].compact %>
+
+    <% items.each do |label, path| %>
+      <%= link_to label, path, class: "text-sm sm:text-base font-semibold text-black/80 hover:text-black transition-colors duration-200" %>
+    <% end %>
+  </div>
+
+  <!-- Right Side: Auth Buttons -->
+  <div class="flex  items-center space-x-4 border-l border-white/50 pl-6">
+    <% if user_signed_in? %>
+      <%= link_to 'Sign out',
+          destroy_user_session_path,
+          data: { turbo_method: :delete },
+          class: "text-white bg-red-600 hover:bg-red-700 rounded-full font-medium text-sm px-4 py-2 transition duration-200 shadow-sm" %>
+    <% else %>
+      <%= link_to 'Sign in',
+          new_user_session_path,
+          class: "text-[#FFD700] bg-white hover:bg-gray-100 rounded-full font-medium text-sm px-4 py-2 transition duration-200 shadow-sm" %>
+    <% end %>
+  </div>
+</nav>
+
+
+
+<nav  class="fixed top-60 w-full bg-joinjob-yellow flex flex-col sm:flex-row justify-between items-stretch h-auto sm:h-14 px-3 py-2 sm:py-0  z-10 shadow-lg ">
+
+<div class="w-full h-14 flex justify-start pl-15 items-center border-r border-white/50  "> 
+   <%= link_to root_path, class: "text-xl sm:text-2xl font-black text-white/80 hover:text-white transition-colors" do %>
+     <h1>JoinJob</h1>
+   <% end %>
+</div>
+
+<div class="w-full h-14 flex justify-center items-center "> 
+
+<!-- Search -->
+<% if current_user && current_user.has_role?(:admin) %>
+  <div class="w-full sm:w-auto sm:flex sm:items-center">
+    <%= search_form_for @ransack_courses, as: :courses_search, url: courses_path, class: "flex" do |f| %>
+      <div class="flex w-full sm:w-auto">
+        <%= f.search_field :title_cont, 
+            placeholder: 'Find a course', 
+            autocomplete: :off,
+            class: "flex-1 sm:w-64 px-3 py-2 text-sm border border-white/30 rounded-l-lg bg-white/10 text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50 focus:border-transparent" %>
+        <%= f.submit 'Search', 
+            class: "px-4 py-2 text-sm font-medium text-yellow-600 bg-white rounded-r-lg hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-white/50 transition-colors cursor-pointer" %>
+      </div>
+    <% end %>
+  </div>
+<% end %>
+
+</div>
+<div class="w-full h-14 flex justify-end pr-15 items-center border-l border-white/50 space-x-5"> 
+
+<!-- Dropdown -->
+<div class="sm:flex sm:items-center ">
+  <% items = [
+    ["JOINJOB", root_path],
+    ["COURSES", courses_path],
+    ["OPTIONS", edit_user_registration_path],
+    ["USERS", users_path],
+    ["MAP", explore_path],
+    ["ACTIVITY", pages_activity_path],
+    ["LESSONS", lessons_path]
+  ].compact %>
+
+  <%= select_tag :navigation,
+      options_for_select(items, request.path),
+      onchange: "Turbo.visit(this.value)",
+      data: { turbo_frame: :main },
+      class: "bg-yellow-500 min-w-40 sm:w-20 text-white font-medium text-sm focus:outline-none focus:ring-2 focus:ring-white/50 rounded-full px-2 py-1 cursor-pointer shadow-md  sm:w-full  md:w-full " %>
+</div>
+
+<!-- User Actions -->
+<div class="sm:flex sm:items-center">
+  <% if user_signed_in? %>
+    <%= link_to 'Sign out',
+        destroy_user_session_path,
+        data: { turbo_method: :delete },
+        class: "text-white bg-red-600 hover:bg-red-700 rounded-full font-medium text-sm px-4 sm:px-5 py-2 sm:py-2.5 text-center transition-colors shadow-md hover:shadow-lg" %>
+  <% else %>
+    <%= link_to 'Sign in',
+        new_user_session_path,
+        class: "text-yellow-600 bg-white hover:bg-gray-100 rounded-full font-medium text-sm px-4 sm:px-5 py-2 sm:py-2.5 text-center transition-colors shadow-md hover:shadow-lg" %>
+  <% end %>
+</div>
+
+
+</div>
+
+</nav>
+
+
 ```
 
 
