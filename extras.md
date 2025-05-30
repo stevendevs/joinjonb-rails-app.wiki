@@ -566,5 +566,162 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
 </nav>
 
 ```
+register 
+```
+
+
+<div class="min-h-screen bg-base-200 flex flex-col lg:flex-row pt-16 md:pt-0">
+  <!-- Columna izquierda vacía -->
+  <div class="hidden lg:flex lg:w-1/3"></div>
+
+  <!-- Columna central con el texto -->
+  <div class="w-full lg:w-1/3 flex items-center justify-center p-6 order-1 lg:order-2">
+    <div class="text-center lg:text-left">
+      <h1 class="text-5xl font-bold">Register now!</h1>
+    </div>
+  </div>
+
+  <!-- Columna derecha con el formulario -->
+  <div class="w-full lg:w-1/3 flex items-center flex-col justify-center p-6 order-2 lg:order-1 bg-base-200">
+    <div class="card bg-base-200 w-full max-w-sm shadow-2xl">
+      <%= render "shared/frame_tab" %>
+
+      <div class="card-body">
+        <%= simple_form_for(resource, as: resource_name, url: registration_path(resource_name), html: { class: "w-full space-y-6" }) do |f| %>
+
+          <!-- Email -->
+          <div>
+            <label for="user_email" class="block text-sm font-medium text-gray-900">Email</label>
+            <%= f.input_field :email,
+                required: true,
+                autofocus: true,
+                class: "mt-2 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600",
+                placeholder: "Email",
+                autocomplete: "email" %>
+          </div>
+
+          <!-- Password -->
+          <div>
+            <label for="user_password" class="block text-sm font-medium text-gray-900">Password</label>
+            <%= f.input_field :password,
+                required: true,
+                class: "mt-2 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600",
+                placeholder: "Password",
+                autocomplete: "new-password" %>
+            <% if @minimum_password_length %>
+              <p class="mt-1 text-xs text-gray-500"><%= @minimum_password_length %> characters minimum</p>
+            <% end %>
+          </div>
+
+          <!-- Confirm Password -->
+          <div>
+            <label for="user_password_confirmation" class="block text-sm font-medium text-gray-900">Confirm Password</label>
+            <%= f.input_field :password_confirmation,
+                required: true,
+                class: "mt-2 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600",
+                placeholder: "Confirm Password",
+                autocomplete: "new-password" %>
+          </div>
+
+          <!-- Submit -->
+          <div>
+            <%= f.button :submit, "Sign up", class: "w-full inline-flex justify-center rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" %>
+          </div>
+
+        <% end %>
+
+        <div class="mt-4 text-center text-sm">
+          <p class="text-gray-600">
+            Already have an account?
+            <%= link_to "Log in", new_session_path(resource_name), class: "text-indigo-600 hover:underline" %>
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+
+
+
+
+```
+
+session
+
+
+```
+<div class="min-h-screen bg-base-200 flex flex-col lg:flex-row pt-16 md:pt-0">
+  <!-- Columna izquierda vacía -->
+  <div class="hidden lg:flex lg:w-1/3"></div>
+
+  <!-- Columna central con el texto -->
+  <div class="w-full lg:w-1/3 flex items-center justify-center p-6 order-1 lg:order-2">
+    <div class="text-center lg:text-left">
+      <h1 class="text-5xl font-bold">Login now!</h1>
+    </div>
+  </div>
+
+  <!-- Columna derecha con el formulario -->
+  <div class="w-full lg:w-1/3 flex items-center flex-col justify-center p-6 order-2 lg:order-1  bg-base-200">
+    <div class="card  bg-base-200 w-full max-w-sm shadow-2xl">
+      <%= render "shared/frame_tab" %>
+
+      <div class="card-body">
+      <%= simple_form_for(resource, as: resource_name, url: session_path(resource_name), html: { class: "w-full space-y-6" }) do |f| %>
+        <!-- Email -->
+        <div>
+          <label for="user_email" class="block text-sm font-medium text-gray-900">Email</label>
+          <%= f.input_field :email,
+              required: false,
+              autofocus: true,
+              class: "mt-2 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600",
+              placeholder: "Email",
+              autocomplete: "email" %>
+        </div>
+      
+        <!-- Password -->
+        <div>
+          <label for="user_password" class="block text-sm font-medium text-gray-900">Password</label>
+          <%= f.input_field :password,
+              required: false,
+              class: "mt-2 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600",
+              placeholder: "Password",
+              autocomplete: "current-password" %>
+        </div>
+      
+        <!-- Remember Me -->
+        <% if devise_mapping.rememberable? %>
+          <div class="flex items-center gap-x-2">
+            <%= f.check_box :remember_me, id: "remember_me", class: "h-4 w-4 text-indigo-600 border-gray-300 rounded" %>
+            <label for="remember_me" class="text-sm font-medium text-gray-700">Remember me</label>
+          </div>
+        <% end %>
+      
+        <!-- Forgot password -->
+        <div class="text-right">
+          <a href="<%= new_password_path(resource_name) %>" class="text-sm text-indigo-600 hover:underline">Forgot password?</a>
+        </div>
+      
+        <!-- Submit -->
+        <div>
+          <%= f.button :submit, "Login", class: "w-full inline-flex justify-center rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" %>
+        </div>
+      <% end %>
+      
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+```
+
+
+
 
 
