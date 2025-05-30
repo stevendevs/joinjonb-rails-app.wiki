@@ -1,0 +1,254 @@
+# pages index 1 
+
+
+```
+
+<div class="h-screen w-full pt-6 h-14> </div>
+
+<div class="min-h-screen bg-gray-50 sm:pt-30">
+  <!-- Main 3-column layout -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 max-w-screen-xl mx-auto">
+    
+    <!-- Left Sidebar -->
+    <aside class="hidden lg:block lg:col-span-3 sticky top-4 self-start h-screen border-r border-gray-200">
+      <div class="p-4">
+       
+      
+        <!-- Trending Topics -->
+        <div class="mt-8">
+          <h3 class="font-bold text-lg mb-4 text-gray-800">Trending Topics</h3>
+          <div class="space-y-3">
+            <div class="p-2 hover:bg-gray-100 rounded-md cursor-pointer">
+              <p class="text-xs text-gray-500">Trending in Technology</p>
+              <p class="font-medium">#WebDevelopment</p>
+              <p class="text-xs text-gray-500">5.2K courses</p>
+            </div>
+            <div class="p-2 hover:bg-gray-100 rounded-md cursor-pointer">
+              <p class="text-xs text-gray-500">Trending in Science</p>
+              <p class="font-medium">#DataScience</p>
+              <p class="text-xs text-gray-500">3.8K courses</p>
+            </div>
+            <div class="p-2 hover:bg-gray-100 rounded-md cursor-pointer">
+              <p class="text-xs text-gray-500">Trending in Design</p>
+              <p class="font-medium">#UXDesign</p>
+              <p class="text-xs text-gray-500">2.4K courses</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+    
+    <!-- Main Content (Middle Column) -->
+ <!-- Main Content (Middle Column) -->
+<main class="lg:col-span-6 space-y-6 px-4 py-8">
+  <div class="hero-content text-center">
+    <div class="max-w-md">
+      <h1 class="text-5xl font-bold">Hello there</h1>
+      <p class="py-6">
+        Provident cupiditate voluptatem et in. Quaerat fugiat
+      </p>
+    </div>
+  </div>
+
+  <!-- Divider -->
+  <div class="border-t border-gray-200 my-8"></div>
+
+  <!-- Latest Courses Carousel -->
+  <div class="mb-12">
+    <h1 class="text-3xl font-bold mb-4">Latest Courses</h1>
+    <div class="carousel w-full">
+      <% @latest_courses.each_with_index do |course, index| %>
+        <div id="latest-slide<%= index + 1 %>" class="carousel-item relative w-full">
+          <div class="w-full p-4">
+            <div class="border p-4 rounded bg-white shadow">
+              <%= render course %>
+            </div>
+          </div>
+          <div class="absolute left-5 right-5 top-1/2 flex -translate-y-1/2 transform justify-between">
+            <a href="#latest-slide<%= index == 0 ? @latest_courses.size : index %>" class="btn btn-circle">❮</a>
+            <a href="#latest-slide<%= (index + 2) > @latest_courses.size ? 1 : index + 2 %>" class="btn btn-circle">❯</a>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  
+  <!-- Popular Courses Carousel -->
+  <div class="mb-12">
+    <h1 class="text-3xl font-bold mb-4">Popular Courses</h1>
+    <div class="carousel w-full">
+      <% @courses.each_with_index do |course, index| %>
+        <div id="popular-slide<%= index + 1 %>" class="carousel-item relative w-full">
+          <div class="w-full p-4">
+            <div class="border p-4 rounded bg-white shadow">
+              <%= render course %>
+            </div>
+          </div>
+          <div class="absolute left-5 right-5 top-1/2 flex -translate-y-1/2 transform justify-between">
+            <a href="#popular-slide<%= index == 0 ? @courses.size : index %>" class="btn btn-circle">❮</a>
+            <a href="#popular-slide<%= (index + 2) > @courses.size ? 1 : index + 2 %>" class="btn btn-circle">❯</a>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+
+  <!-- Divider -->
+  <div class="border-t border-gray-200 my-8"></div>
+</main>
+
+    <!-- Right Sidebar -->
+    <aside class="hidden lg:block lg:col-span-3 sticky top-4 self-start h-screen border-l border-gray-200">
+    <div class="p-4">
+     
+    <!-- Stats Overview -->
+<div class="mt-8">
+  <h3 class="font-bold text-lg mb-4 text-gray-800">Stats Overview</h3>
+
+  <!-- Stats Cards -->
+  <div class="space-y-4">
+    
+    <!-- Card 1: Total Courses -->
+    <div class="bg-white rounded-lg shadow-sm p-4 text-center hover:shadow-md transition-shadow border border-gray-100">
+      <div class="text-3xl text-blue-500 mb-2">
+        <i class="fas fa-graduation-cap fa-2x"></i>
+      </div>
+      <p class="text-2xl font-bold text-gray-800"><%= Course.count %></p>
+      <p class="text-gray-600 font-medium">Online Courses</p>
+      <div class="mt-2 text-xs text-gray-500">Explore a variety of fresh topics</div>
+    </div>
+
+    <!-- Card 2: Expert Instructors -->
+    <div class="bg-white rounded-lg shadow-sm p-4 text-center hover:shadow-md transition-shadow border border-gray-100">
+      <div class="text-3xl text-blue-500 mb-2">
+        <i class="fas fa-chalkboard-teacher fa-2x"></i>
+      </div>
+      <p class="text-2xl font-bold text-gray-800"><%= Course.distinct.count(:user_id) %></p>
+      <p class="text-gray-600 font-medium">Expert Instructors</p>
+      <div class="mt-2 text-xs text-gray-500">Find the right instructor for you</div>
+    </div>
+
+    <!-- Card 3: Active Learners -->
+    <div class="bg-white rounded-lg shadow-sm p-4 text-center hover:shadow-md transition-shadow border border-gray-100">
+      <div class="text-3xl text-blue-500 mb-2">
+        <i class="fas fa-user-graduate fa-2x"></i>
+      </div>
+      <p class="text-2xl font-bold text-gray-800"><%= User.count %></p>
+      <p class="text-gray-600 font-medium">Active Learners</p>
+      <div class="mt-2 text-xs text-gray-500">Join the knowledge sharing community</div>
+    </div>
+
+    
+    
+  </div>
+</div>
+
+       
+      </div>
+    </aside>
+  </div>
+</div>
+
+
+```
+# pages index 2
+
+```
+<div class="h-14 w-full pt-6"></div> <!-- cabecera -->
+
+<div class="h-screen bg-gray-50">
+  <!-- Main 3-column layout -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 max-w-screen-xl mx-auto h-full">
+    
+    <!-- Left Sidebar -->
+    <aside class="hidden lg:block lg:col-span-3 sticky top-4 self-start h-full overflow-y-auto border-r border-gray-200">
+      <div class="p-4">
+        <!-- Trending Topics -->
+        <div class="mt-8">
+          <h3 class="font-bold text-lg mb-4 text-gray-800">Trending Topics</h3>
+          <div class="space-y-3">
+            <!-- ...temas... -->
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content (Middle Column with scroll) -->
+    <main class="lg:col-span-6 overflow-y-auto max-h-screen px-4 py-4">
+      <div class="hero-content text-center">
+        <div class="max-w-md">
+          <h1 class="text-5xl font-bold">Hello there</h1>
+          <p class="py-6">
+            Provident cupiditate voluptatem et in. Quaerat fugiat
+          </p>
+        </div>
+      </div>
+
+      <div class="border-t border-gray-200 my-8"></div>
+
+      <!-- Latest Courses Carousel -->
+      <div class="mb-12">
+        <h1 class="text-3xl font-bold mb-4">Latest Courses</h1>
+        <div class="carousel w-full">
+          <% @latest_courses.each_with_index do |course, index| %>
+            <div id="latest-slide<%= index + 1 %>" class="carousel-item relative w-full">
+              <div class="w-full p-4">
+                <div class="border p-4 rounded bg-white shadow">
+                  <%= render course %>
+                </div>
+              </div>
+              <div class="absolute left-5 right-5 top-1/2 flex -translate-y-1/2 transform justify-between">
+                <a href="#latest-slide<%= index == 0 ? @latest_courses.size : index %>" class="btn btn-circle">❮</a>
+                <a href="#latest-slide<%= (index + 2) > @latest_courses.size ? 1 : index + 2 %>" class="btn btn-circle">❯</a>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Popular Courses Carousel -->
+      <div class="mb-12">
+        <h1 class="text-3xl font-bold mb-4">Popular Courses</h1>
+        <div class="carousel w-full">
+          <% @courses.each_with_index do |course, index| %>
+            <div id="popular-slide<%= index + 1 %>" class="carousel-item relative w-full">
+              <div class="w-full p-4">
+                <div class="border p-4 rounded bg-white shadow">
+                  <%= render course %>
+                </div>
+              </div>
+              <div class="absolute left-5 right-5 top-1/2 flex -translate-y-1/2 transform justify-between">
+                <a href="#popular-slide<%= index == 0 ? @courses.size : index %>" class="btn btn-circle">❮</a>
+                <a href="#popular-slide<%= (index + 2) > @courses.size ? 1 : index + 2 %>" class="btn btn-circle">❯</a>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <div class="border-t border-gray-200 my-8"></div>
+    </main>
+
+    <!-- Right Sidebar -->
+    <aside class="hidden lg:block lg:col-span-3 sticky top-4 self-start h-full overflow-y-auto border-l border-gray-200">
+      <div class="p-4">
+        <!-- Stats Overview -->
+        <div class="mt-8">
+          <h3 class="font-bold text-lg mb-4 text-gray-800">Stats Overview</h3>
+          <div class="space-y-4">
+            <!-- Cards de estadísticas -->
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+
+
+```
+
+
+
