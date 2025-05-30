@@ -2796,6 +2796,80 @@ restringir la vista de los botones
 
 ```
 
+# 64. gem pundit - authorization for Lessons create action
+
+
+`app\policies\lesson_policy.rb`
+
+```
+   def create?
+      #@user.has_role?(:teacher)
+      @record.course.user_id == @user.id
+    end
+  
+
+```
+`app\policies\lesson_policy.rb`
+
+en el metodo create
+```
+  authorize @lesson
+
+
+```
+
+en el metodo destroy
+```
+      format.html { redirect_to course_path(@course), status: :see_other, notice: "Lesson was successfully destroyed." }
+```
+
+delete:course_id
+```
+
+  def lesson_params
+    params.require(:lesson).permit(:title, :content)
+  end
+end
+
+```
+
+# 67. gem exception_notification - catch errors in production
+`config/environments/production.rb`
+```
+
+bundle add exception_notification
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
