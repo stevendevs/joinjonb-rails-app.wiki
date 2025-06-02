@@ -693,6 +693,72 @@
 
 
 ```
+```
+<nav class="fixed top-0 w-full bg-joinjob-yellow z-50 " data-controller="mobile-menu">
+  <div class="max-w-screen-2xl mx-auto flex items-center justify-between px-5 py-2 h-auto flex-wrap">
+
+    <!-- Logo -->
+    <%= link_to root_path, class: "text-xl sm:text-2xl font-black text-white/80 hover:text-white transition-colors whitespace-nowrap" do %>
+      <h1>JoinJob</h1>
+    <% end %>
+
+    <!-- Buscador siempre visible si admin -->
+    <% if current_user && current_user.has_role?(:admin) %>
+      <div class="flex-grow mx-4 w-full sm:w-auto mt-2 sm:mt-0 order-3 sm:order-none">
+        <%= search_form_for @ransack_courses, as: :courses_search, url: courses_path, class: "flex max-w-xl" do |f| %>
+          <%= f.search_field :title_cont, placeholder: 'Find a course', autocomplete: :off, class: "flex-1 px-3 py-2 text-sm border border-white/30 rounded-l-lg bg-white/10 text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50 focus:border-transparent" %>
+          <%= f.submit 'Search', class: "px-4 py-2 text-sm font-medium text-yellow-600 bg-white rounded-r-lg hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-white/50 transition-colors cursor-pointer" %>
+        <% end %>
+      </div>
+    <% end %>
 
 
+
+
+
+
+
+
+
+
+
+    
+    <!-- Botón Hamburguesa -->
+    <div class="flex items-center sm:hidden">
+      <button data-action="click->mobile-menu#toggleMenu" class="p-2 text-white hover:text-white/90 focus:outline-none ml-2">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Menú de usuario -->
+    <div data-mobile-menu-target="menu"
+      class="hidden sm:flex sm:items-center sm:space-x-4 sm:ml-4 mt-2 sm:mt-0 flex-col sm:flex-row w-full sm:w-auto sm:static absolute top-full left-0 bg-joinjob-yellow sm:bg-transparent px-5 sm:px-0 py-4 sm:py-0">
+
+      <% if user_signed_in? %>
+        <%= link_to 'Sign out',
+          destroy_user_session_path,
+          data: { turbo_method: :delete },
+          class: "text-white bg-red-600 hover:bg-red-700 rounded-full font-medium text-sm px-4 py-2 text-center transition-colors shadow-md hover:shadow-lg w-full sm:w-auto" %>
+      <% else %>
+        <%= link_to 'Sign in',
+          new_user_session_path,
+          class: "text-yellow-600 bg-white hover:bg-gray-100 rounded-full font-medium text-sm px-4 py-2 text-center transition-colors shadow-md hover:shadow-lg w-full sm:w-auto" %>
+      <% end %>
+
+      <% if user_signed_in? %>
+        <div class="flex justify-center items-center mt-2 sm:mt-0">
+          <div class="relative">
+            <div class="bg-neutral text-neutral-content w-12 h-12 rounded-full flex items-center justify-center text-xl font-semibold">
+              <span>AI</span>
+            </div>
+            <span class="<%= current_user&.online? ? 'to-green-online' : 'to-gray-400' %> absolute bottom-0 right-0 bg-radial-[at_25%_25%] from-white block size-3.5 border border-white rounded-full"></span>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</nav>
+```
 
