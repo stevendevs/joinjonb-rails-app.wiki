@@ -543,3 +543,156 @@
 
 
 ```
+
+
+
+```
+
+
+<nav class="fixed top-0 w-full bg-gradient-to-r from-amber-400 via-yellow-500 to-amber-500 shadow-xl border-b border-yellow-300/30 z-50 backdrop-blur-sm" data-controller="mobile-menu">   
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-16">
+      
+      <!-- Logo Section -->
+      <div class="flex items-center flex-shrink-0">
+        <%= link_to root_path, class: "group flex items-center space-x-2 transition-all duration-300 hover:scale-105" do %>
+          <div class="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center shadow-lg group-hover:shadow-xl transition-all duration-300">
+            <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+            </svg>
+          </div>
+          <h1 class="text-2xl font-black text-white group-hover:text-white/90 transition-colors tracking-tight">
+            JoinJob
+          </h1>
+        <% end %>
+      </div>
+
+      <!-- Search Bar (Admin Only) -->
+      <% if current_user && current_user.has_role?(:admin) %>
+        <div class="hidden md:flex flex-1 max-w-2xl mx-8">
+          <%= search_form_for @ransack_courses, as: :courses_search, url: courses_path, class: "relative w-full group" do |f| %>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                <svg class="h-5 w-5 text-white/60 group-focus-within:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                </svg>
+              </div>
+              <%= f.search_field :title_cont, 
+                placeholder: 'Search courses, instructors, topics...', 
+                autocomplete: :off, 
+                class: "w-full pl-12 pr-32 py-3 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/40 focus:border-white/40 focus:bg-white/15 transition-all duration-300 text-sm" %>
+              <%= f.submit 'Search', 
+                class: "absolute right-2 top-1/2 -translate-y-1/2 px-6 py-1.5 text-sm font-semibold text-yellow-600 bg-white rounded-full hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-white/40 transition-all duration-300 cursor-pointer shadow-sm hover:shadow-md" %>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+
+      <!-- Desktop Menu -->
+      <div class="hidden md:flex items-center space-x-4">
+        <% if user_signed_in? %>
+          <!-- User Avatar and Status -->
+          <div class="flex items-center space-x-3">
+            <div class="relative group">
+              <div class="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white font-bold text-sm border-2 border-white/30 group-hover:border-white/50 transition-all duration-300 shadow-lg">
+                <%= current_user.email.first(2).upcase %>
+              </div>
+              <span class="<%= current_user&.online? ? 'bg-green-400 shadow-green-400/50' : 'bg-gray-400' %> absolute -bottom-0.5 -right-0.5 w-4 h-4 border-2 border-white rounded-full shadow-lg transition-all duration-300"></span>
+              
+              <!-- Tooltip -->
+              <div class="absolute -bottom-12 left-1/2 -translate-x-1/2 px-3 py-1 bg-gray-900 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none whitespace-nowrap">
+                <%= current_user&.online? ? 'Online' : 'Offline' %>
+                <div class="absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-gray-900 rotate-45"></div>
+              </div>
+            </div>
+            
+            <div class="hidden lg:block">
+              <p class="text-white/90 font-medium text-sm">Welcome back!</p>
+              <p class="text-white/70 text-xs truncate max-w-32"><%= current_user.email %></p>
+            </div>
+          </div>
+
+          <!-- Sign Out Button -->
+          <%= link_to 'Sign out',
+            destroy_user_session_path,
+            data: { turbo_method: :delete },
+            class: "group relative overflow-hidden bg-red-500 hover:bg-red-600 text-white font-semibold px-6 py-2.5 rounded-full transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 border border-red-400/50" %>
+        <% else %>
+          <!-- Sign In Button -->
+          <%= link_to 'Sign in',
+            new_user_session_path,
+            class: "group relative overflow-hidden bg-white hover:bg-gray-50 text-yellow-600 font-semibold px-8 py-2.5 rounded-full transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 border border-white/20" %>
+        <% end %>
+      </div>
+
+      <!-- Mobile Menu Button -->
+      <div class="md:hidden">
+        <button data-action="click->mobile-menu#toggleMenu" 
+          class="p-2 rounded-xl bg-white/10 backdrop-blur-sm text-white hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-white/40 transition-all duration-300 shadow-lg">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div data-mobile-menu-target="menu" 
+      class="md:hidden hidden border-t border-white/20 bg-gradient-to-r from-amber-400/95 via-yellow-500/95 to-amber-500/95 backdrop-blur-sm">
+      <div class="px-4 py-6 space-y-4">
+        
+        <!-- Mobile Search (Admin Only) -->
+        <% if current_user && current_user.has_role?(:admin) %>
+          <%= search_form_for @ransack_courses, as: :courses_search, url: courses_path, class: "mb-6" do |f| %>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                <svg class="h-5 w-5 text-white/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                </svg>
+              </div>
+              <%= f.search_field :title_cont, 
+                placeholder: 'Search courses...', 
+                autocomplete: :off, 
+                class: "w-full pl-12 pr-4 py-3 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/40 text-sm" %>
+            </div>
+            <%= f.submit 'Search', 
+              class: "w-full mt-3 py-3 text-sm font-semibold text-yellow-600 bg-white rounded-full hover:bg-gray-50 transition-colors cursor-pointer shadow-sm" %>
+          <% end %>
+        <% end %>
+
+        <% if user_signed_in? %>
+          <!-- Mobile User Info -->
+          <div class="flex items-center space-x-3 p-4 bg-white/10 backdrop-blur-sm rounded-2xl border border-white/20">
+            <div class="relative">
+              <div class="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white font-bold border-2 border-white/30">
+                <%= current_user.email.first(2).upcase %>
+              </div>
+              <span class="<%= current_user&.online? ? 'bg-green-400' : 'bg-gray-400' %> absolute -bottom-0.5 -right-0.5 w-4 h-4 border-2 border-white rounded-full"></span>
+            </div>
+            <div>
+              <p class="text-white font-medium">Welcome back!</p>
+              <p class="text-white/70 text-sm truncate"><%= current_user.email %></p>
+            </div>
+          </div>
+
+          <!-- Mobile Sign Out -->
+          <%= link_to 'Sign out',
+            destroy_user_session_path,
+            data: { turbo_method: :delete },
+            class: "block w-full text-center py-3 bg-red-500 hover:bg-red-600 text-white font-semibold rounded-full transition-colors shadow-lg" %>
+        <% else %>
+          <!-- Mobile Sign In -->
+          <%= link_to 'Sign in',
+            new_user_session_path,
+            class: "block w-full text-center py-3 bg-white hover:bg-gray-50 text-yellow-600 font-semibold rounded-full transition-colors shadow-lg" %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</nav>
+
+
+```
+
+
+
